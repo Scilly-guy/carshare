@@ -1,92 +1,56 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en-GB">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Car Share Entity Relationship Diagram</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Car Share · Data model explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#18312f;background:#f3f6f3;font:15px/1.5 system-ui,sans-serif}header{padding:18px 24px;background:#153e35;color:white;display:flex;align-items:center;justify-content:space-between;gap:20px}h1{font-size:22px;margin:0}header p{margin:3px 0 0;color:#cbe1d7;font-size:13px}header a{color:#dbede4}.toolbar{padding:12px 20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px solid #d5e0d9;background:white}button,input,select{font:inherit;border:1px solid #bacdc1;border-radius:6px;padding:8px 11px;background:white;color:#18312f}button{cursor:pointer}button:hover{background:#e7f1ea}button:focus-visible,input:focus-visible,select:focus-visible,#canvas:focus-visible{outline:3px solid #469d7f;outline-offset:2px}input{width:210px}select{max-width:260px}label{font-size:13px;font-weight:600}.spacer{flex:1}#zoom{font-variant-numeric:tabular-nums;min-width:54px;text-align:center;font-size:13px}#canvas{height:calc(100dvh - 190px);min-height:360px;margin:16px;border:1px solid #cbdad0;border-radius:10px;background:white;overflow:hidden;position:relative;touch-action:none}#canvas>svg{display:block;width:100%;height:100%;cursor:grab;user-select:none}#canvas.dragging>svg{cursor:grabbing}.node{cursor:pointer}.node.selected polygon,.node.selected path,.node.selected ellipse{stroke:#148461!important;stroke-width:3!important}.node.muted{opacity:.2}footer{padding:0 20px 12px;display:flex;justify-content:space-between;gap:16px;font-size:12px;color:#526963}#empty{padding:40px}#canvas:fullscreen{height:100vh;margin:0;border:0;border-radius:0}@media(max-width:700px){header{padding:14px 16px}header a{font-size:12px}h1{font-size:18px}.toolbar{padding:10px}input{width:150px}select{max-width:180px}#canvas{height:60dvh;margin:10px}footer{flex-wrap:wrap}.spacer{display:none}}
+</style>
 </head>
 <body>
-    PLACE_HOLDER
-    <script>
-        const svg = document.querySelector("svg");
-let viewBox = svg.viewBox.baseVal;
-
-// Initial ViewBox setup
-viewBox.x = 1350;
-viewBox.y = 1000;
-viewBox.width = 1000; // Width of the viewBox
-viewBox.height = 1000; // Height of the viewBox
-
-let isPanning = false;
-let startPoint = { x: 0, y: 0 };
-let endPoint = { x: 0, y: 0 };
-let scale = 1;
-
-// Mouse down event for panning
-svg.addEventListener("mousedown", (event) => {
-  isPanning = true;
-  startPoint = { x: event.clientX, y: event.clientY };
-  svg.style.cursor = "move";
-});
-
-// Mouse move event for dragging
-svg.addEventListener("mousemove", (event) => {
-  if (!isPanning) return;
-
-  endPoint = { x: event.clientX, y: event.clientY };
-  
-  const dx = (startPoint.x - endPoint.x) * (viewBox.width / svg.clientWidth);
-  const dy = (startPoint.y - endPoint.y) * (viewBox.height / svg.clientHeight);
-  
-  viewBox.x += dx;
-  viewBox.y += dy;
-
-  startPoint = endPoint;
-  svg.setAttribute("viewBox", `${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`);
-});
-
-// Mouse up or leave event to stop panning
-svg.addEventListener("mouseup", () => {
-  isPanning = false;
-  svg.style.cursor = "default";
-});
-
-svg.addEventListener("mouseleave", () => {
-  isPanning = false;
-  svg.style.cursor = "default";
-});
-
-// Zoom functionality
-svg.addEventListener("wheel", (event) => {
-  event.preventDefault();
-  
-  const { width, height } = viewBox;
-  
-  const zoomFactor = 1.01;
-  const mouseX = event.clientX - svg.getBoundingClientRect().left;
-  const mouseY = event.clientY - svg.getBoundingClientRect().top;
-  
-  const svgX = (mouseX / svg.clientWidth) * width + viewBox.x;
-  const svgY = (mouseY / svg.clientHeight) * height + viewBox.y;
-
-  if (event.deltaY < 0) {
-    scale *= zoomFactor; // Zoom in
-  } else {
-    scale /= zoomFactor; // Zoom out
-  }
-  
-  const newWidth = width * scale;
-  const newHeight = height * scale;
-  
-  viewBox.x = svgX - (mouseX / svg.clientWidth) * newWidth;
-  viewBox.y = svgY - (mouseY / svg.clientHeight) * newHeight;
-  viewBox.width = newWidth;
-  viewBox.height = newHeight;
-  
-  svg.setAttribute("viewBox", `${viewBox.x} ${viewBox.y} ${viewBox.width} ${viewBox.height}`);
-  scale=1;
-});
-
-    </script>
-</body>
-</html>
+<header><div><h1>Data model explorer</h1><p>Car Share · Entity relationships</p></div><a href="business-rules.html">Business rules ↗</a></header>
+<div class="toolbar" role="toolbar" aria-label="Diagram controls">
+<label for="search">Find model</label><input id="search" type="search" placeholder="e.g. Booking" autocomplete="off">
+<select id="models" aria-label="Matching models"><option value="">Choose a model…</option></select>
+<button id="focus">Focus</button><span class="spacer"></span>
+<button id="out" aria-label="Zoom out">−</button><output id="zoom" aria-live="polite">100%</output><button id="in" aria-label="Zoom in">+</button>
+<button id="fit">Fit all</button><button id="download">Save SVG</button><button id="fullscreen">Full screen</button>
+</div>
+<div id="canvas" tabindex="0" role="region" aria-label="Interactive entity relationship diagram. Use arrow keys to pan, plus and minus to zoom, and zero to fit all.">
+PLACE_HOLDER
+</div>
+<footer><span>Drag to pan · Scroll to zoom · Double-click a model to focus · Arrow keys to pan · 0 to fit</span><span id="status" role="status">Loading diagram…</span></footer>
+<script>
+(() => {
+'use strict';
+const canvas=document.querySelector('#canvas'), svg=canvas.querySelector('svg'), status=document.querySelector('#status');
+if(!svg){canvas.innerHTML='<p id="empty">No diagram embedded. Generate this page using the project’s diagram build command.</p>';status.textContent='Diagram unavailable';document.querySelectorAll('.toolbar button,.toolbar input,.toolbar select').forEach(el=>el.disabled=true);return;}
+const original=svg.viewBox.baseVal;
+let bounds={x:original.x,y:original.y,w:original.width,h:original.height};
+if(!bounds.w||!bounds.h){const b=svg.getBBox();bounds={x:b.x,y:b.y,w:b.width||100,h:b.height||100};}
+let view={...bounds}, fittedWidth=bounds.w, drag=null;
+svg.removeAttribute('width');svg.removeAttribute('height');svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+const search=document.querySelector('#search'), select=document.querySelector('#models');
+const nodes=Array.from(svg.querySelectorAll('g.node')).map(el=>({el,name:(el.querySelector('title')?.textContent||el.id).replace('_models_','.')})).sort((a,b)=>a.name.localeCompare(b.name));
+function render(){svg.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);document.querySelector('#zoom').textContent=Math.round(fittedWidth/view.w*100)+'%';}
+function fit(){const r=canvas.getBoundingClientRect(),aspect=r.width/r.height;let w=bounds.w*1.05,h=bounds.h*1.05;if(w/h<aspect)w=h*aspect;else h=w/aspect;view={x:bounds.x+(bounds.w-w)/2,y:bounds.y+(bounds.h-h)/2,w,h};fittedWidth=w;render();}
+function point(x,y){return new DOMPoint(x,y).matrixTransform(svg.getScreenCTM().inverse());}
+function zoom(factor,anchor){const p=anchor||{x:view.x+view.w/2,y:view.y+view.h/2};const w=Math.min(bounds.w*20,Math.max(bounds.w/100,view.w*factor));const f=w/view.w;view={x:p.x-(p.x-view.x)*f,y:p.y-(p.y-view.y)*f,w,h:view.h*f};render();}
+function matches(){return nodes.filter(n=>n.name.toLowerCase().includes(search.value.trim().toLowerCase()));}
+function filter(){const list=matches();select.replaceChildren(new Option('Choose a model…',''));list.forEach(n=>select.add(new Option(n.name,n.name)));nodes.forEach(n=>n.el.classList.toggle('muted',!!search.value&&!list.includes(n)));if(list.length)select.selectedIndex=1;status.textContent=`${list.length} of ${nodes.length} models`;}
+function focusNode(n){if(!n)return;nodes.forEach(m=>m.el.classList.toggle('selected',m===n));select.value=n.name;const b=n.el.getBBox();const transform=n.el.getCTM();const root=svg.getCTM().inverse();const matrix=root.multiply(transform);const corners=[new DOMPoint(b.x,b.y),new DOMPoint(b.x+b.width,b.y+b.height)].map(p=>p.matrixTransform(matrix));let w=Math.abs(corners[1].x-corners[0].x)+100,h=Math.abs(corners[1].y-corners[0].y)+100;const r=canvas.getBoundingClientRect(),aspect=r.width/r.height;if(w/h<aspect)w=h*aspect;else h=w/aspect;view={x:(corners[0].x+corners[1].x-w)/2,y:(corners[0].y+corners[1].y-h)/2,w,h};render();status.textContent=n.name;}
+search.addEventListener('input',filter);search.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();focusNode(nodes.find(n=>n.name===select.value));}});
+document.querySelector('#focus').onclick=()=>focusNode(nodes.find(n=>n.name===select.value));select.onchange=()=>focusNode(nodes.find(n=>n.name===select.value));
+nodes.forEach(n=>n.el.addEventListener('dblclick',e=>{e.preventDefault();focusNode(n);}));
+document.querySelector('#in').onclick=()=>zoom(.8);document.querySelector('#out').onclick=()=>zoom(1.25);document.querySelector('#fit').onclick=()=>{search.value='';filter();nodes.forEach(n=>n.el.classList.remove('selected'));fit();};
+canvas.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(Math.max(-100,Math.min(100,e.deltaY))*.003),point(e.clientX,e.clientY));},{passive:false});
+canvas.addEventListener('pointerdown',e=>{if(e.button!==0)return;const p=point(e.clientX,e.clientY);drag={id:e.pointerId,p};canvas.setPointerCapture(e.pointerId);canvas.classList.add('dragging');canvas.focus();e.preventDefault();});
+canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const p=point(e.clientX,e.clientY);view.x+=drag.p.x-p.x;view.y+=drag.p.y-p.y;render();});
+function stop(){drag=null;canvas.classList.remove('dragging');}canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);canvas.addEventListener('lostpointercapture',stop);
+canvas.addEventListener('keydown',e=>{const step=view.w*.08;let handled=true;switch(e.key){case 'ArrowLeft':view.x-=step;break;case 'ArrowRight':view.x+=step;break;case 'ArrowUp':view.y-=step;break;case 'ArrowDown':view.y+=step;break;case '+':case '=':zoom(.8);break;case '-':zoom(1.25);break;case '0':fit();break;default:handled=false;}if(handled){e.preventDefault();render();}});
+document.querySelector('#fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await canvas.requestFullscreen();}catch{status.textContent='Full screen is unavailable in this browser.';}};
+document.querySelector('#download').onclick=()=>{const copy=svg.cloneNode(true);copy.setAttribute('viewBox',`${bounds.x} ${bounds.y} ${bounds.w} ${bounds.h}`);copy.setAttribute('xmlns','http://www.w3.org/2000/svg');copy.querySelectorAll('.node').forEach(n=>n.classList.remove('selected','muted'));const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copy)],{type:'image/svg+xml'}));const a=document.createElement('a');a.href=url;a.download='carshare-data-model.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+filter();fit();
+})();
+</script>
+</body></html>

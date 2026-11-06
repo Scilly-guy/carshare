@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Car Share — Business rules</title>
+<style>
+:root{color-scheme:light;--ink:#18312f;--muted:#526963;--line:#d9e3df;--accent:#146957}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f5f7f4;color:var(--ink);font:16px/1.65 system-ui,sans-serif}header{background:#153e35;color:white;padding:52px max(24px,calc((100vw - 1080px)/2))}header p{max-width:760px;color:#d4e8df}h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.1;margin:12px 0 24px}h2{font-size:1.65rem;line-height:1.25}h3{font-size:1.1rem}a{color:var(--accent);text-underline-offset:3px}header a{color:#d4e8df}.eyebrow{font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}.layout{max-width:1130px;margin:auto;padding:32px 24px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:36px}nav{align-self:start;position:sticky;top:24px;font-size:.9rem}nav a{display:block;padding:5px 0}main{min-width:0}section{background:white;border:1px solid var(--line);border-radius:12px;padding:28px;margin-bottom:24px;scroll-margin-top:24px}section h2:first-child{margin-top:0}.note{padding:16px 20px;background:#edf5f0;border-left:4px solid var(--accent);margin:20px 0}.gap{background:#fff5df;border-left-color:#aa7310}.small,.sources{font-size:.85rem;color:var(--muted)}.sources{border-top:1px solid var(--line);padding-top:12px;margin-bottom:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;vertical-align:top;padding:12px 10px;border-bottom:1px solid var(--line)}th{background:#edf3ee}code{font-size:.87em;overflow-wrap:anywhere}li+li{margin-top:7px}.flow{padding:16px;background:#edf3ee;border-radius:8px;font-weight:600}footer{max-width:1080px;margin:0 auto;padding:0 24px 40px;color:var(--muted);font-size:.85rem}@media(max-width:760px){.layout{display:block}nav{position:static;margin-bottom:24px}nav a{display:inline-block;margin-right:16px}section{padding:20px}header{padding:36px 24px}}@media print{body{background:white;font-size:11pt}header{background:white;color:black;padding:0}header p{color:black}.layout{display:block;padding:0}nav{display:none}section{border:0;padding:12px 0;break-inside:auto}a{color:inherit}footer{padding:0}.table-wrap{overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+<div class="eyebrow">GO-EV Car Share · Developer documentation</div>
+<h1>Business rules</h1>
+<p>A working reference to the behaviour implemented in the application: who can book, who can drive, how reservations progress, and how charges are prepared.</p>
+<div class="small" style="color:#d4e8df">Reviewed 2 November 2026 · Source revision <code>19c5fbd</code> · <a href="../README.md">Project README</a></div>
+</header>
+<div class="layout">
+<nav aria-label="Page contents"><strong>On this page</strong>
+<a href="#scope">Scope &amp; status</a><a href="#eligibility">People &amp; permissions</a><a href="#accounts">Billing accounts</a><a href="#drivers">Driver approval</a><a href="#reservations">Reservations</a><a href="#access">Vehicle access</a><a href="#states">Booking lifecycle</a><a href="#pricing">Pricing</a><a href="#billing">Invoicing</a><a href="#gaps">Open policy questions</a></nav>
+<main>
+<section id="scope"><h2>Scope &amp; status</h2>
+<p>This page describes the checked-out source, not a verified statement of the live service’s terms, insurance requirements or operating policy. Database configuration, scheduled jobs and external services can change the observed behaviour.</p>
+<div class="note">Read ordinary rules as implemented behaviour. Amber notes identify incomplete features, inconsistent checks or policy decisions that need confirmation. Source links point to the relevant repository files.</div>
+<p>No minimum driver age, penalty tariff, mileage allowance or insurance entitlement is inferred here. These require an agreed operational policy.</p></section>
+
+<section id="eligibility"><h2>People &amp; permissions</h2>
+<p>Email verification is mandatory in the account settings. A validated mobile number is represented by a non-null <code>mobile</code> value, populated through the mobile verification workflow.</p>
+<div class="table-wrap"><table><thead><tr><th>Action</th><th>Implemented eligibility</th></tr></thead><tbody>
+<tr><td>View bookings</td><td>Validated mobile and ownership of, or membership in, a valid billing account.</td></tr>
+<tr><td>Create bookings</td><td>Validated mobile and either ownership of a valid account, or membership with <code>can_make_bookings</code> on a valid account. Driving approval is a separate check.</td></tr>
+<tr><td>Edit or cancel a specific booking</td><td>The general booking-permission gate, plus being its creator, its billing-account owner, or an account member allowed to make bookings.</td></tr>
+<tr><td>Use web vehicle-access controls</td><td>Validated mobile, access to a valid billing account and an unexpired profile marked <code>approved_to_drive</code>, followed by the specific booking-access check below.</td></tr>
+<tr><td>Access the backoffice</td><td>The user must have <code>is_operator</code>. Staff or superuser status alone does not satisfy this decorator.</td></tr>
+</tbody></table></div>
+<p class="sources">Sources: <a href="../users/models.py">users/models.py</a>, <a href="../users/decorators.py">users/decorators.py</a>, <a href="../carshare/settings.py">settings.py</a>, <a href="../bookings/models.py">bookings/models.py</a>, <a href="../backoffice/decorators.py">backoffice/decorators.py</a>.</p></section>
+
+<section id="accounts"><h2>Billing accounts</h2>
+<ul><li>Each personal or business billing account has one owner. Additional users can join through memberships; each membership records whether that user can make bookings.</li>
+<li>An account specifies the driver-profile type required to drive under it: <strong>full</strong> or <strong>external</strong>.</li>
+<li>An account is <strong>complete</strong> when it has a Stripe customer ID and either an active setup-intent flag or credit-account status.</li>
+<li>An account is <strong>valid</strong> when it has a non-empty Stripe customer ID, an approval timestamp and either credit-account status or an active setup-intent flag. This is a local flag check, not a live payment-method check.</li>
+<li>The ordinary approval queue selects unapproved accounts with an active setup-intent flag. Business accounts qualify directly; personal accounts also need the owner to have a matching valid driver profile.</li></ul>
+<div class="note gap"><strong>Eligibility gap:</strong> the account selector for a new booking checks approval plus ownership/booking membership. It does not recheck the account’s full <code>valid</code> property or driver coverage to the booking end, despite accepting an end-time argument. The general booking gate only establishes that the user has some valid account.</div>
+<p class="sources">Source: <a href="../billing/models.py">billing/models.py</a>, especially <code>valid</code>, <code>complete</code>, <code>get_all_pending_approval</code> and <code>get_billing_accounts_suitable_for_booking</code>.</p></section>
+
+<section id="drivers"><h2>Driver approval</h2>
+<p>Full driver-profile review covers name, address, date of birth, licence number and dates, front/back licence images, a licence selfie, proof of address and driving-record review. The model’s readiness helper requires all these review groups to be approved.</p>
+<ul><li>The suggested profile expiry is the earlier of licence expiry and 365 days from approval preparation.</li><li>The final approval form rejects an expiry date after licence expiry or more than 366 days from today. Saving it records the approver and approval time and sets <code>approved_to_drive=True</code>.</li><li>General driving eligibility checks an unexpired profile marked <code>approved_to_drive</code>. The specific-booking helper instead checks an approval timestamp and a matching profile whose expiry is strictly after the reservation end.</li></ul>
+<div class="note gap">Maximum-age enforcement is a TODO. Full-profile readiness is implemented as a helper, but the final approval form does not itself enforce all review flags. External-profile handling in the backoffice approval view is also marked unfinished. Do not treat these as comprehensive insurance eligibility controls.</div>
+<p class="sources">Sources: <a href="../drivers/models.py">drivers/models.py</a>, <a href="../backoffice/forms.py">backoffice/forms.py</a>, <a href="../backoffice/views.py">backoffice/views.py</a>, <a href="../users/models.py">users/models.py</a>.</p></section>
+
+<section id="reservations"><h2>Reservations &amp; availability</h2>
+<div class="table-wrap"><table><thead><tr><th>Rule</th><th>Current implementation</th></tr></thead><tbody>
+<tr><td>Minimum duration</td><td>30 minutes; end must be later than start.</td></tr>
+<tr><td>Start time</td><td>Search and confirmation allow up to five minutes in the past. A legacy lower bound also rejects starts before 15 January 2023 at 10:00 UTC.</td></tr>
+<tr><td>Advance limit</td><td>The reservation end must be no later than 120 days from now. This is not a maximum rental duration of 120 days.</td></tr>
+<tr><td>Default search</td><td>Start at the next five-minute boundary; end one hour later. The form does not restrict all bookings to five-minute increments.</td></tr>
+<tr><td>Turnaround buffer</td><td>Default 15 minutes after reservation end, configurable through <code>POLICY_BUFFER_TIME</code>. The blocked interval includes this buffer.</td></tr>
+<tr><td>Conflicts</td><td>Non-cancelled blocked intervals may not overlap on the same vehicle. PostgreSQL enforces this constraint, in addition to the availability search.</td></tr>
+<tr><td>Editing</td><td>Start time cannot change once the original start is reached. Keeping an existing past start is allowed. End-time and minimum-duration rules remain checked; overlap failures are reported.</td></tr>
+<tr><td>Cancellation</td><td>An authorised cancellation sets state to cancelled, releasing its interval from conflict checks.</td></tr>
+</tbody></table></div>
+<div class="note gap">The code declares a two-hour cancellation cutoff, but the cancellation and edit views leave policy-window charges as TODOs. Do not interpret the constant as an implemented cancellation fee or an enforced cancellation deadline. Edit validation also does not recheck driver-profile coverage.</div>
+<p class="small">These timing rules describe web forms. The recurring-booking management command writes bookings directly and does not run the same form eligibility and timing checks; the database overlap constraint still applies.</p>
+<p class="sources">Sources: <a href="../bookings/forms.py">bookings/forms.py</a>, <a href="../bookings/models.py">bookings/models.py</a>, <a href="../bookings/views.py">bookings/views.py</a>, <a href="../bookings/management/commands/recurringbooking.py">recurringbooking.py</a>, <a href="../carshare/settings.py">settings.py</a>.</p></section>
+
+<section id="access"><h2>Vehicle access</h2>
+<p>A person may access a particular booking when they own or belong to its billing account and have a matching approved driver profile lasting beyond its end. They need not be the booking creator or have booking-making permission on that membership.</p>
+<ul><li><strong>Web unlock:</strong> the general access gate and specific-booking check must pass, and current time must lie within the reservation. It queues an unlock command expiring in five minutes and marks the booking active.</li><li><strong>Web lock:</strong> access checks must pass, and the booking must either be the box’s current booking or be within its reservation time. Locking marks it inactive and records actual end time.</li><li><strong>Ordinary access card:</strong> unlocking requires a current reservation, the specific-booking access check and a state of pending, active or inactive. Locking can close an accessible current booking, including after its reserved end.</li><li><strong>Operator card:</strong> a card assigned to the vehicle’s operator-card list can toggle the lock without ordinary driver/account checks. If a booking is associated, this can also change its state.</li><li><strong>Remote delivery:</strong> device telemetry and card-touch requests consume queued lock/unlock commands. Recording a command or a database lock state is not proof that the physical lock has moved.</li></ul>
+<div class="note gap">Web and card paths differ: ordinary-card unlock explicitly limits booking states; web unlock does not. The card path does not run the web mobile/account-validity gate. The code also notes that operator-card use can affect a customer booking and make it appear late.</div>
+<p class="sources">Sources: <a href="../bookings/models.py">bookings/models.py</a>, <a href="../bookings/views.py">bookings/views.py</a>, <a href="../hardware/views.py">hardware/views.py</a>.</p></section>
+
+<section id="states"><h2>Booking lifecycle</h2>
+<p class="flow">Pending → Active ⇄ Inactive → Ended → Billed</p>
+<p class="small">Typical progression; late and cancelled bookings branch from this path.</p>
+<div class="table-wrap"><table><thead><tr><th>State</th><th>Meaning and transition</th></tr></thead><tbody>
+<tr><td>Pending</td><td>Created, not yet unlocked. The state-management task moves an unused booking to ended after its reservation end.</td></tr>
+<tr><td>Active</td><td>Vehicle access has started. Locking normally moves it to inactive; passing the reservation end while active moves it to late.</td></tr>
+<tr><td>Inactive</td><td>Locked/closed for now. It can be reopened during its reservation. The state-management task moves it to ended after reservation end.</td></tr>
+<tr><td>Late</td><td>The reservation ended while active. The state-management task does not automatically resolve this state. An authorised lock or operator closure can move it to inactive.</td></tr>
+<tr><td>Ended</td><td>Eligible for billing tasks. An unused pending booking can reach this state and be charged for its reserved duration.</td></tr>
+<tr><td>Billed</td><td>Invoice item recorded, or a zero-cost ordinary booking processed. This does not mean payment was collected.</td></tr>
+<tr><td>Cancelled</td><td>Excluded from availability blocking and from the billing tasks’ ended-booking selection.</td></tr>
+</tbody></table></div>
+<p>Operators can close started bookings in pending, active, inactive or late state. This sets inactive, clears a matching current-box booking, and can optionally queue a lock for ten minutes. It does not shorten the reserved interval.</p>
+<p class="note">Automatic transitions and billing depend on Celery workers and scheduled execution. Task definitions alone do not establish a live execution frequency.</p>
+<p class="sources">Sources: <a href="../bookings/tasks.py">bookings/tasks.py</a>, <a href="../billing/tasks.py">billing/tasks.py</a>, <a href="../backoffice/views.py">backoffice/views.py</a>.</p></section>
+
+<section id="pricing"><h2>Pricing</h2>
+<p>The calculator uses <strong>reserved duration</strong>, not actual unlock/lock duration. All vehicle types use the same rates. Bookings whose creator currently has <code>is_operator</code> cost zero; staff/superuser status alone does not trigger this exemption.</p>
+<div class="table-wrap"><table><thead><tr><th>Rate band</th><th>Hourly</th><th>24-hour period</th><th>Selection</th></tr></thead><tbody>
+<tr><td>Earlier band</td><td>£5</td><td>£30</td><td>Fallback for bookings outside the newer-band conditions.</td></tr>
+<tr><td>2026 band</td><td>£6</td><td>£33</td><td>New quotes starting on/after 1 April 2026, 00:00 UTC. Existing bookings also require ID ≥ 8622, except billing account ID 29 uses the new band regardless of booking ID when the start meets the cutoff.</td></tr>
+</tbody></table></div>
+<p>Charge whole elapsed 24-hour periods at the day rate. Round the remaining partial hours up to whole hours and cap that remainder at one additional day rate. The cutoff is UTC, not London midnight.</p>
+<h3>Examples using the 2026 band</h3>
+<p>30 minutes → £6 · 1 hour 1 minute → £12 · 6 hours → £33 · 25 hours → £39.</p>
+<div class="note gap">These are calculator amounts before invoice tax handling. Stripe tax rates are supplied separately by configuration; the source does not establish a customer-facing VAT-inclusive tariff. Prices are calculated dynamically rather than stored as an immutable quote.</div>
+<p class="sources">Sources: <a href="../billing/pricing.py">billing/pricing.py</a>, <a href="../bookings/models.py">Booking.cost</a>, <a href="../billing/tasks.py">billing/tasks.py</a>.</p></section>
+
+<section id="billing"><h2>Invoicing &amp; payment</h2>
+<ul><li><strong>Ordinary accounts:</strong> the billing task processes ended, non-credit bookings. Each non-zero booking gets a Stripe invoice and invoice item in GBP. Zero-cost bookings are marked billed without creating an invoice.</li><li><strong>Credit accounts:</strong> monthly billing groups ended bookings per account whose reservation ended at or before the previous month’s last instant. It creates one invoice for each account with eligible bookings.</li><li>Invoice descriptions include booking ID, reserved times, booking user and vehicle registration. A business purchase-order number is included when present.</li><li>Both flows request automatic collection but create invoices with <code>auto_advance=False</code>. The tasks shown do not finalise or pay the invoice. They mark the booking billed after creating its invoice item.</li></ul>
+<div class="note gap">“Billed” must not be used as a synonym for “paid”. Invoice finalisation, payment reconciliation, failed-payment handling and reliable retry behaviour need an explicit operational definition. The monthly cutoff helper also has a timezone-awareness FIXME.</div>
+<p class="sources">Source: <a href="../billing/tasks.py">billing/tasks.py</a>.</p></section>
+
+<section id="gaps"><h2>Policy questions to resolve</h2>
+<ol><li>What cancellation, late-return and no-show charges should apply, and when? No separate late-return surcharge is implemented in the reviewed calculator.</li><li>Should booking selection require full account validity and driver coverage, or deliberately permit non-driving booking coordinators?</li><li>Which driver-approval flags, expiry limits and age/insurance checks must every approval and vehicle-access path enforce?</li><li>Should web, ordinary-card and operator-card actions share the same state rules, and how should physical command acknowledgement be represented?</li><li>Who finalises invoices, how is payment success recorded, and how are partial failures retried without duplicate charges?</li><li>Are the historical booking/account pricing exceptions still required, and should confirmed prices be preserved?</li></ol>
+<p>Resolve these with the service operator before treating this document as an approved policy. Update this page alongside changes to the corresponding code.</p></section>
+</main></div>
+<footer>Self-contained static HTML · No external scripts, fonts or network dependencies · Print using your browser’s print command.</footer>
+</body></html>
