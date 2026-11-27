@@ -1,0 +1,549 @@
+[
+  {
+    "diagram": "personal-account",
+    "node": "auth",
+    "view": "users.views.LoginView",
+    "name": "account_login",
+    "path": "/users/login/",
+    "method": "GET",
+    "args": []
+  },
+  {
+    "diagram": "personal-account",
+    "node": "setup",
+    "view": "users.views.incomplete",
+    "name": "users_incomplete",
+    "path": "/users/incomplete/",
+    "method": "GET",
+    "args": []
+  },
+  {
+    "diagram": "personal-account",
+    "node": "mobile",
+    "view": "users.views.add_mobile",
+    "name": "users_mobile_add",
+    "path": "/users/mobile/add/",
+    "method": "GET / POST",
+    "args": []
+  },
+  {
+    "diagram": "personal-account",
+    "node": "verify",
+    "view": "users.views.verify_mobile",
+    "name": "users_mobile_verify",
+    "path": "/users/mobile/verify/",
+    "method": "GET / POST",
+    "args": []
+  },
+  {
+    "diagram": "personal-account",
+    "node": "account",
+    "view": "billing.views.create_billing_account",
+    "name": "billing_create_account",
+    "path": "/billing/create_account/personal/",
+    "method": "GET",
+    "args": [
+      "personal"
+    ]
+  },
+  {
+    "diagram": "personal-account",
+    "node": "payment",
+    "view": "billing.views.set_payment",
+    "name": "billing_set_payment",
+    "path": "/billing/set_payment/1/",
+    "method": "GET",
+    "args": [
+      1
+    ]
+  },
+  {
+    "diagram": "personal-account",
+    "node": "callback",
+    "view": "billing.views.setup_complete",
+    "name": "billing_setup_complete",
+    "path": "/billing/setup_complete/",
+    "method": "GET",
+    "args": []
+  },
+  {
+    "diagram": "personal-account",
+    "node": "driver",
+    "view": "drivers.views.create_profile",
+    "name": "drivers_create_profile",
+    "path": "/drivers/create/",
+    "method": "GET",
+    "args": []
+  },
+  {
+    "diagram": "personal-account",
+    "node": "history",
+    "view": "bookings.views.my_bookings",
+    "name": "bookings_history",
+    "path": "/bookings/history/",
+    "method": "GET",
+    "args": []
+  },
+  {
+    "diagram": "shared-account-member",
+    "node": "manager",
+    "view": "billing.views.profile_manage_members",
+    "name": "billing_account_members",
+    "path": "/billing/account/1/members/",
+    "method": "GET / POST",
+    "args": [
+      1
+    ]
+  },
+  {
+    "diagram": "shared-account-member",
+    "node": "accept",
+    "view": "billing.views.accept_invitation",
+    "name": "billing_account_accept_invitation",
+    "path": "/billing/accept_invitation/TOKEN/",
+    "method": "GET",
+    "args": [
+      "TOKEN"
+    ]
+  },
+  {
+    "diagram": "shared-account-member",
+    "node": "setup",
+    "view": "users.views.incomplete",
+    "name": "users_incomplete",
+    "path": "/users/incomplete/",
+    "method": "GET",
+    "args": []
+  },
+  {
+    "diagram": "shared-account-member",
+    "node": "history",
+    "view": "bookings.views.my_bookings",
+    "name": "bookings_history",
+    "path": "/bookings/history/",
+    "method": "GET",
+    "args": []
+  },
+  {
+    "diagram": "shared-account-member",
+    "node": "search",
+    "view": "bookings.views.search",
+    "name": "bookings_search",
+    "path": "/bookings/search/",
+    "method": "GET / POST",
+    "args": []
+  },
+  {
+    "diagram": "shared-account-member",
+    "node": "driver",
+    "view": "drivers.views.create_profile",
+    "name": "drivers_create_profile",
+    "path": "/drivers/create/",
+    "method": "GET",
+    "args": []
+  },
+  {
+    "diagram": "shared-account-member",
+    "node": "unlock",
+    "view": "bookings.views.unlock",
+    "name": "bookings_unlock",
+    "path": "/bookings/unlock/1/",
+    "method": "GET",
+    "args": [
+      1
+    ]
+  },
+  {
+    "diagram": "without-driver-profile",
+    "node": "login",
+    "view": "users.views.LoginView",
+    "name": "account_login",
+    "path": "/users/login/",
+    "method": "GET / POST",
+    "args": []
+  },
+  {
+    "diagram": "without-driver-profile",
+    "node": "setup",
+    "view": "users.views.incomplete",
+    "name": "users_incomplete",
+    "path": "/users/incomplete/",
+    "method": "GET",
+    "args": []
+  },
+  {
+    "diagram": "without-driver-profile",
+    "node": "history",
+    "view": "bookings.views.my_bookings",
+    "name": "bookings_history",
+    "path": "/bookings/history/",
+    "method": "GET",
+    "args": []
+  },
+  {
+    "diagram": "without-driver-profile",
+    "node": "search",
+    "view": "bookings.views.search",
+    "name": "bookings_search",
+    "path": "/bookings/search/",
+    "method": "GET / POST",
+    "args": []
+  },
+  {
+    "diagram": "without-driver-profile",
+    "node": "unlock",
+    "view": "bookings.views.unlock",
+    "name": "bookings_unlock",
+    "path": "/bookings/unlock/1/",
+    "method": "GET",
+    "args": [
+      1
+    ]
+  },
+  {
+    "diagram": "without-driver-profile",
+    "node": "driver",
+    "view": "drivers.views.create_profile",
+    "name": "drivers_create_profile",
+    "path": "/drivers/create/",
+    "method": "GET",
+    "args": []
+  },
+  {
+    "diagram": "authentication",
+    "node": "signup",
+    "view": "users.views.SignUpView",
+    "name": "account_signup",
+    "path": "/users/signup/",
+    "method": "GET / POST",
+    "args": []
+  },
+  {
+    "diagram": "authentication",
+    "node": "sent",
+    "view": "users.views.EmailVerificationSentView",
+    "name": "email_verification_sent",
+    "path": "/users/email-verification-sent/",
+    "method": "GET",
+    "args": []
+  },
+  {
+    "diagram": "authentication",
+    "node": "confirm",
+    "view": "users.views.ConfirmEmailView",
+    "name": "confirm_email",
+    "path": "/users/confirm-email/KEY/",
+    "method": "GET / POST",
+    "args": [
+      "KEY"
+    ]
+  },
+  {
+    "diagram": "authentication",
+    "node": "login",
+    "view": "users.views.LoginView",
+    "name": "account_login",
+    "path": "/users/login/",
+    "method": "GET / POST",
+    "args": []
+  },
+  {
+    "diagram": "authentication",
+    "node": "home",
+    "view": "bookings.views.home",
+    "name": "bookings_home",
+    "path": "/bookings/",
+    "method": "GET",
+    "args": []
+  },
+  {
+    "diagram": "authentication",
+    "node": "history",
+    "view": "bookings.views.my_bookings",
+    "name": "bookings_history",
+    "path": "/bookings/history/",
+    "method": "GET",
+    "args": []
+  },
+  {
+    "diagram": "authentication",
+    "node": "setup",
+    "view": "users.views.incomplete",
+    "name": "users_incomplete",
+    "path": "/users/incomplete/",
+    "method": "GET",
+    "args": []
+  },
+  {
+    "diagram": "authentication",
+    "node": "mobile",
+    "view": "users.views.add_mobile",
+    "name": "users_mobile_add",
+    "path": "/users/mobile/add/",
+    "method": "GET / POST",
+    "args": []
+  },
+  {
+    "diagram": "authentication",
+    "node": "verify",
+    "view": "users.views.verify_mobile",
+    "name": "users_mobile_verify",
+    "path": "/users/mobile/verify/",
+    "method": "GET / POST",
+    "args": []
+  },
+  {
+    "diagram": "authentication",
+    "node": "reset",
+    "view": "users.views.PasswordResetView",
+    "name": "account_reset_password",
+    "path": "/users/password/reset/",
+    "method": "GET / POST",
+    "args": []
+  },
+  {
+    "diagram": "authentication",
+    "node": "reset_sent",
+    "view": "users.views.PasswordResetDoneView",
+    "name": "account_password_reset_done",
+    "path": "/users/password/reset/done/",
+    "method": "GET",
+    "args": []
+  },
+  {
+    "diagram": "authentication",
+    "node": "new_password",
+    "view": "users.views.PasswordResetFromKeyView",
+    "name": "account_reset_password_from_key",
+    "path": "/users/password/reset/key/UID-KEY/",
+    "method": "GET / POST",
+    "args": [
+      "UID",
+      "KEY"
+    ]
+  },
+  {
+    "diagram": "authentication",
+    "node": "reset_done",
+    "view": "users.views.PasswordResetFromKeyDoneView",
+    "name": "account_password_reset_key_done",
+    "path": "/users/password/reset/key/done/",
+    "method": "GET",
+    "args": []
+  },
+  {
+    "diagram": "authentication",
+    "node": "logout",
+    "view": "allauth.account.views.logout",
+    "name": "account_logout",
+    "path": "/users/logout/",
+    "method": "GET / POST",
+    "args": []
+  },
+  {
+    "diagram": "driver-approval",
+    "node": "create",
+    "view": "drivers.views.create_profile",
+    "name": "drivers_create_profile",
+    "path": "/drivers/create/",
+    "method": "GET",
+    "args": []
+  },
+  {
+    "diagram": "driver-approval",
+    "node": "s1",
+    "view": "drivers.views.build_profile",
+    "name": "drivers_build_profile",
+    "path": "/drivers/create/1/",
+    "method": "GET / POST",
+    "args": [
+      1
+    ]
+  },
+  {
+    "diagram": "driver-approval",
+    "node": "s2",
+    "view": "drivers.views.build_profile",
+    "name": "drivers_build_profile",
+    "path": "/drivers/create/2/",
+    "method": "GET / POST",
+    "args": [
+      2
+    ]
+  },
+  {
+    "diagram": "driver-approval",
+    "node": "s3",
+    "view": "drivers.views.build_profile",
+    "name": "drivers_build_profile",
+    "path": "/drivers/create/3/",
+    "method": "GET / POST",
+    "args": [
+      3
+    ]
+  },
+  {
+    "diagram": "driver-approval",
+    "node": "s4",
+    "view": "drivers.views.build_profile",
+    "name": "drivers_build_profile",
+    "path": "/drivers/create/4/",
+    "method": "GET / POST",
+    "args": [
+      4
+    ]
+  },
+  {
+    "diagram": "driver-approval",
+    "node": "s5",
+    "view": "drivers.views.build_profile",
+    "name": "drivers_build_profile",
+    "path": "/drivers/create/5/",
+    "method": "GET / POST",
+    "args": [
+      5
+    ]
+  },
+  {
+    "diagram": "driver-approval",
+    "node": "wait",
+    "view": "drivers.views.build_profile",
+    "name": "drivers_build_profile",
+    "path": "/drivers/create/6/",
+    "method": "GET",
+    "args": [
+      6
+    ]
+  },
+  {
+    "diagram": "driver-approval",
+    "node": "review",
+    "view": "backoffice.views.review_driver_profile",
+    "name": "backoffice_review_driver_profile",
+    "path": "/backoffice/approvals/driverprofile/1/",
+    "method": "GET / POST",
+    "args": [
+      1
+    ]
+  },
+  {
+    "diagram": "driver-approval",
+    "node": "approve",
+    "view": "backoffice.views.approve_driver_profile",
+    "name": "backoffice_approve_driver_profile",
+    "path": "/backoffice/approvals/driverprofile/1/final/",
+    "method": "GET / POST",
+    "args": [
+      1
+    ]
+  },
+  {
+    "diagram": "driver-approval",
+    "node": "approve_account",
+    "view": "backoffice.views.approve_billing_account",
+    "name": "backoffice_approve_billing_account",
+    "path": "/backoffice/approvals/billingaccount/1/approve/",
+    "method": "GET",
+    "args": [
+      1
+    ]
+  },
+  {
+    "diagram": "reservations",
+    "node": "history",
+    "view": "bookings.views.my_bookings",
+    "name": "bookings_history",
+    "path": "/bookings/history/",
+    "method": "GET",
+    "args": []
+  },
+  {
+    "diagram": "reservations",
+    "node": "search",
+    "view": "bookings.views.search",
+    "name": "bookings_search",
+    "path": "/bookings/search/",
+    "method": "GET / POST",
+    "args": []
+  },
+  {
+    "diagram": "reservations",
+    "node": "confirm",
+    "view": "bookings.views.confirm_booking",
+    "name": "bookings_confirm",
+    "path": "/bookings/confirm_booking/",
+    "method": "POST twice",
+    "args": []
+  },
+  {
+    "diagram": "reservations",
+    "node": "edit",
+    "view": "bookings.views.edit",
+    "name": "bookings_edit",
+    "path": "/bookings/edit/1/",
+    "method": "GET / POST",
+    "args": [
+      1
+    ]
+  },
+  {
+    "diagram": "reservations",
+    "node": "cancel",
+    "view": "bookings.views.cancel",
+    "name": "bookings_cancel",
+    "path": "/bookings/cancel/1/",
+    "method": "GET",
+    "args": [
+      1
+    ]
+  },
+  {
+    "diagram": "reservations",
+    "node": "unlock",
+    "view": "bookings.views.unlock",
+    "name": "bookings_unlock",
+    "path": "/bookings/unlock/1/",
+    "method": "GET",
+    "args": [
+      1
+    ]
+  },
+  {
+    "diagram": "reservations",
+    "node": "lock",
+    "view": "bookings.views.lock",
+    "name": "bookings_lock",
+    "path": "/bookings/lock/1/",
+    "method": "GET",
+    "args": [
+      1
+    ]
+  },
+  {
+    "diagram": "reservations",
+    "node": "touch",
+    "view": "hardware.views.api_v1_touch",
+    "name": "api_v1_touch",
+    "path": "/hardware/api/v1/touch/",
+    "method": "POST",
+    "args": []
+  },
+  {
+    "diagram": "reservations",
+    "node": "telemetry",
+    "view": "hardware.views.api_v1_telemetry",
+    "name": "api_v1_telemetry",
+    "path": "/hardware/api/v1/telemetry/",
+    "method": "POST",
+    "args": []
+  },
+  {
+    "diagram": "reservations",
+    "node": "memberships",
+    "view": "billing.views.profile_other_account_memberships",
+    "name": "billing_accounts_other_memberships",
+    "path": "/billing/memberships/",
+    "method": "GET",
+    "args": []
+  }
+]

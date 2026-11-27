@@ -81,3 +81,10 @@ View the diagram by opening the generated html file which allows you to pan and 
 
 Happy hacking!
 
+
+## Documentation
+
+[User flows and application routes](documentation/user-flows/index.html) provides
+six diagrams covering personal billing accounts, shared-account members, users
+without driver profiles, authentication, driver approval and reservations.
+Each diagram is also available as a standalone SVG with editable Graphviz source.

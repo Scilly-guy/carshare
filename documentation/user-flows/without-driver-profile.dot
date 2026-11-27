@@ -1,0 +1,31 @@
+digraph flow {
+graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.35", ranksep="0.5", fontname="Arial"];
+node [shape=box, style="rounded,filled", fillcolor="#edf5f0", color="#4f8b78", fontname="Arial", fontsize=11, margin="0.16,0.12"];
+edge [fontname="Arial", fontsize=10, color="#4c675e", arrowsize=0.7];
+login [label="Sign in\nusers.views.LoginView\naccount_login\nGET / POST /users/login/"];
+viewgate [label="Verified mobile and access to a valid account?", shape="diamond", fillcolor="#fff2cc", color="#a77d20"];
+setup [label="Complete account/mobile setup\nusers.views.incomplete\nusers_incomplete\nGET /users/incomplete/"];
+history [label="Can view bookings without a driver profile\nbookings.views.my_bookings\nbookings_history\nGET /bookings/history/"];
+book [label="Owner or booking-enabled member?", shape="diamond", fillcolor="#fff2cc", color="#a77d20"];
+search [label="Can arrange reservations without driving approval\nbookings.views.search\nbookings_search\nGET / POST /bookings/search/"];
+unlock [label="Request web unlock\nbookings.views.unlock\nbookings_unlock\nGET /bookings/unlock/1/"];
+blocked [label="require_user_can_access_bookings fails\nNo BoxAction is created; user is redirected to users_incomplete", shape="note", fillcolor="#f2f3f5", color="#82908c"];
+return [label="If account/mobile already valid, users_incomplete\nredirects to bookings_history, not automatically to driver setup", shape="note", fillcolor="#f2f3f5", color="#82908c"];
+driver [label="User separately opens profile wizard\ndrivers.views.create_profile\ndrivers_create_profile\nGET /drivers/create/"];
+approved [label="Submit stages 1\u20135 and receive operator approval\nMatching profile must cover the booking end", shape="note", fillcolor="#f2f3f5", color="#82908c"];
+login -> viewgate [label="Open booking history", style="dashed"];
+viewgate -> setup [label="No", style="solid"];
+setup -> viewgate [label="After setup", style="dashed"];
+viewgate -> history [label="Yes", style="solid"];
+history -> book [label="Booking-making gate", style="dashed"];
+book -> search [label="Yes", style="dashed"];
+book -> history [label="No: viewing only", style="solid"];
+history -> unlock [label="Attempt access to existing booking", style="dashed"];
+search -> unlock [label="After confirming reservation", style="dashed"];
+unlock -> blocked [label="No driver profile", style="solid"];
+blocked -> return [label="Actual redirect behaviour", style="solid"];
+return -> history [label="Account valid", style="solid"];
+history -> driver [label="User navigation; not an automatic redirect", style="dashed"];
+driver -> approved [label="See shared driver-approval flow", style="dashed"];
+approved -> unlock [label="Retry within reservation time", style="dashed"];
+}

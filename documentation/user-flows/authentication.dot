@@ -1,0 +1,34 @@
+digraph flow {
+graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.35", ranksep="0.5", fontname="Arial"];
+node [shape=box, style="rounded,filled", fillcolor="#edf5f0", color="#4f8b78", fontname="Arial", fontsize=11, margin="0.16,0.12"];
+edge [fontname="Arial", fontsize=10, color="#4c675e", arrowsize=0.7];
+signup [label="Sign up\nusers.views.SignUpView\naccount_signup\nGET / POST /users/signup/"];
+sent [label="Verification-email sent page\nusers.views.EmailVerificationSentView\nemail_verification_sent\nGET /users/email-verification-sent/"];
+confirm [label="Follow verification email link\nusers.views.ConfirmEmailView\nconfirm_email\nGET / POST /users/confirm-email/KEY/"];
+login [label="Sign in\nusers.views.LoginView\naccount_login\nGET / POST /users/login/"];
+home [label="Default successful-login destination\nbookings.views.home\nbookings_home\nGET /bookings/"];
+history [label="History / eligibility gate\nbookings.views.my_bookings\nbookings_history\nGET /bookings/history/"];
+setup [label="Incomplete setup\nusers.views.incomplete\nusers_incomplete\nGET /users/incomplete/"];
+mobile [label="Request mobile verification\nusers.views.add_mobile\nusers_mobile_add\nGET / POST /users/mobile/add/"];
+verify [label="Submit mobile code\nusers.views.verify_mobile\nusers_mobile_verify\nGET / POST /users/mobile/verify/"];
+reset [label="Request password reset\nusers.views.PasswordResetView\naccount_reset_password\nGET / POST /users/password/reset/"];
+reset_sent [label="Reset email sent\nusers.views.PasswordResetDoneView\naccount_password_reset_done\nGET /users/password/reset/done/"];
+new_password [label="Set password from email token\nusers.views.PasswordResetFromKeyView\naccount_reset_password_from_key\nGET / POST /users/password/reset/key/UID-KEY/"];
+reset_done [label="Password reset complete\nusers.views.PasswordResetFromKeyDoneView\naccount_password_reset_key_done\nGET /users/password/reset/key/done/"];
+logout [label="Sign out\nallauth.account.views.logout\naccount_logout\nGET / POST /users/logout/"];
+signup -> sent [label="Signup requests mandatory verification", style="solid"];
+sent -> confirm [label="User opens email link", style="dashed"];
+confirm -> login [label="Continue / sign in if needed", style="dashed"];
+login -> home [label="Success without next override", style="solid"];
+home -> history [label="redirect", style="solid"];
+history -> setup [label="Cannot view bookings", style="solid"];
+setup -> mobile [label="User chooses mobile setup", style="dashed"];
+mobile -> verify [label="Valid POST \u2192 redirect; SMS sent", style="solid"];
+verify -> setup [label="Valid POST \u2192 redirect", style="solid"];
+login -> reset [label="Forgot password", style="dashed"];
+reset -> reset_sent [label="Valid POST \u2192 redirect", style="solid"];
+reset_sent -> new_password [label="User follows reset email", style="dashed"];
+new_password -> reset_done [label="Valid POST \u2192 redirect", style="solid"];
+reset_done -> login [label="Sign in", style="dashed"];
+history -> logout [label="User signs out", style="dashed"];
+}

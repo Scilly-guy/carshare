@@ -1,0 +1,35 @@
+digraph flow {
+graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.35", ranksep="0.5", fontname="Arial"];
+node [shape=box, style="rounded,filled", fillcolor="#edf5f0", color="#4f8b78", fontname="Arial", fontsize=11, margin="0.16,0.12"];
+edge [fontname="Arial", fontsize=10, color="#4c675e", arrowsize=0.7];
+manager [label="Account owner invites member\nbilling.views.profile_manage_members\nbilling_account_members\nGET / POST /billing/account/1/members/"];
+email [label="Invitation email contains a secret URL\nUser signs up/signs in; see authentication diagram", shape="note", fillcolor="#f2f3f5", color="#82908c"];
+accept [label="Accept invitation as signed-in user\nbilling.views.accept_invitation\nbilling_account_accept_invitation\nGET /billing/accept_invitation/TOKEN/"];
+setup [label="Invitation handler redirects to checklist\nusers.views.incomplete\nusers_incomplete\nGET /users/incomplete/"];
+valid [label="Mobile verified and shared account valid?", shape="diamond", fillcolor="#fff2cc", color="#a77d20"];
+fix [label="Verify mobile; owner completes account approval/payment\nNo personal billing account needs to be created", shape="note", fillcolor="#f2f3f5", color="#82908c"];
+history [label="View bookings\nbookings.views.my_bookings\nbookings_history\nGET /bookings/history/"];
+book [label="Membership can_make_bookings?", shape="diamond", fillcolor="#fff2cc", color="#a77d20"];
+search [label="Search / create against shared account\nbookings.views.search\nbookings_search\nGET / POST /bookings/search/"];
+other [label="Owner or another authorised member creates booking", shape="note", fillcolor="#f2f3f5", color="#82908c"];
+drive [label="Matching approved profile valid beyond booking end?", shape="diamond", fillcolor="#fff2cc", color="#a77d20"];
+driver [label="Create / resume full profile when applicable\ndrivers.views.create_profile\ndrivers_create_profile\nGET /drivers/create/"];
+unlock [label="Access shared reservation during its time window\nbookings.views.unlock\nbookings_unlock\nGET /bookings/unlock/1/"];
+limitation [label="Main has no dedicated Join existing account button.\nDriver-profile entry is a separate user navigation step.\nExternal-profile accounts require operator-managed external approval.", shape="note", fillcolor="#f2f3f5", color="#82908c"];
+manager -> email [label="Valid POST sends email", style="solid"];
+email -> accept [label="User follows link", style="dashed"];
+accept -> setup [label="Success \u2192 redirect on main", style="solid"];
+setup -> valid [label="Checklist access gate", style="solid"];
+valid -> fix [label="No", style="dashed"];
+fix -> setup [label="Return after completing setup", style="dashed"];
+valid -> history [label="Yes \u2192 redirect", style="solid"];
+history -> book [label="Arrange a new booking?", style="dashed"];
+book -> search [label="Yes", style="dashed"];
+book -> other [label="No", style="dashed"];
+search -> drive [label="Confirm booking: shared reservation flow", style="dashed"];
+other -> drive [label="Existing reservation available", style="dashed"];
+drive -> driver [label="No: obtain matching approval", style="dashed"];
+driver -> drive [label="After operator approval", style="dashed"];
+drive -> unlock [label="Yes; account membership is sufficient", style="dashed"];
+driver -> limitation [label="Navigation / profile-type caveat", style="dashed"];
+}

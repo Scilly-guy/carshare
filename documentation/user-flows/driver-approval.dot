@@ -1,0 +1,31 @@
+digraph flow {
+graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.35", ranksep="0.5", fontname="Arial"];
+node [shape=box, style="rounded,filled", fillcolor="#edf5f0", color="#4f8b78", fontname="Arial", fontsize=11, margin="0.16,0.12"];
+edge [fontname="Arial", fontsize=10, color="#4c675e", arrowsize=0.7];
+create [label="Create or resume full profile\ndrivers.views.create_profile\ndrivers_create_profile\nGET /drivers/create/"];
+s1 [label="Personal details\ndrivers.views.build_profile\ndrivers_build_profile\nGET / POST /drivers/create/1/"];
+s2 [label="Licence details\ndrivers.views.build_profile\ndrivers_build_profile\nGET / POST /drivers/create/2/"];
+s3 [label="Licence front and back images\ndrivers.views.build_profile\ndrivers_build_profile\nGET / POST /drivers/create/3/"];
+s4 [label="Selfie and proof of address\ndrivers.views.build_profile\ndrivers_build_profile\nGET / POST /drivers/create/4/"];
+s5 [label="Driving-record check code\ndrivers.views.build_profile\ndrivers_build_profile\nGET / POST /drivers/create/5/"];
+wait [label="Submitted profile: waiting for review\ndrivers.views.build_profile\ndrivers_build_profile\nGET /drivers/create/6/"];
+review [label="Operator reviews submitted evidence\nbackoffice.views.review_driver_profile\nbackoffice_review_driver_profile\nGET / POST /backoffice/approvals/driverprofile/1/"];
+approve [label="Operator sets final expiry and approval\nbackoffice.views.approve_driver_profile\nbackoffice_approve_driver_profile\nGET / POST /backoffice/approvals/driverprofile/1/final/"];
+approve_account [label="Operator approves personal billing account\nbackoffice.views.approve_billing_account\nbackoffice_approve_billing_account\nGET /backoffice/approvals/billingaccount/1/approve/"];
+ready [label="Driver approval and billing-account validity are separate\nShared-account owner handles its account approval", shape="note", fillcolor="#f2f3f5", color="#82908c"];
+submitted [label="On a resumed submitted profile, the selected stage itself renders the wait page; no redirect to stage 6 is required.", shape="note", fillcolor="#f2f3f5", color="#82908c"];
+caveat [label="Stage 6 is a wait page only when submitted_at is set.\nOtherwise an unsupported stage redirects to create_profile.\nAlready-valid profiles with >60 days remaining redirect to bookings_home.", shape="note", fillcolor="#f2f3f5", color="#82908c"];
+create -> s1 [label="New profile \u2192 redirect", style="solid"];
+s1 -> s2 [label="Valid POST \u2192 redirect", style="solid"];
+s2 -> s3 [label="Valid POST \u2192 redirect", style="solid"];
+s3 -> s4 [label="Valid POST \u2192 redirect", style="solid"];
+s4 -> s5 [label="Valid POST \u2192 redirect", style="solid"];
+s5 -> wait [label="Valid POST \u2192 redirect", style="solid"];
+s1 -> submitted [label="Already submitted", style="dashed"];
+wait -> review [label="Operator action", style="dashed"];
+review -> create [label="User corrects rejected evidence", style="dashed"];
+review -> approve [label="Operator proceeds to final approval", style="dashed"];
+approve -> approve_account [label="Separate operator action, if required", style="dashed"];
+approve_account -> ready [label="Return to booking workflow", style="dashed"];
+create -> caveat [label="Existing-profile handling", style="dashed"];
+}

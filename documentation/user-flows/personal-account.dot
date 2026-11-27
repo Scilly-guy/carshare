@@ -1,0 +1,32 @@
+digraph flow {
+graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.35", ranksep="0.5", fontname="Arial"];
+node [shape=box, style="rounded,filled", fillcolor="#edf5f0", color="#4f8b78", fontname="Arial", fontsize=11, margin="0.16,0.12"];
+edge [fontname="Arial", fontsize=10, color="#4c675e", arrowsize=0.7];
+auth [label="Sign up or sign in\nusers.views.LoginView\naccount_login\nGET /users/login/"];
+setup [label="Setup checklist\nusers.views.incomplete\nusers_incomplete\nGET /users/incomplete/"];
+mobile [label="Enter mobile number\nusers.views.add_mobile\nusers_mobile_add\nGET / POST /users/mobile/add/"];
+verify [label="Verify SMS code\nusers.views.verify_mobile\nusers_mobile_verify\nGET / POST /users/mobile/verify/"];
+account [label="Create or reuse personal account\nbilling.views.create_billing_account\nbilling_create_account\nGET /billing/create_account/personal/"];
+payment [label="Set up card payment\nbilling.views.set_payment\nbilling_set_payment\nGET /billing/set_payment/1/"];
+stripe [label="External Stripe card setup\nSuccess returns with setup_intent query parameter", shape="note", fillcolor="#f2f3f5", color="#82908c"];
+callback [label="Confirm payment setup ownership and status\nbilling.views.setup_complete\nbilling_setup_complete\nGET /billing/setup_complete/"];
+driver [label="Create / resume full driver profile\ndrivers.views.create_profile\ndrivers_create_profile\nGET /drivers/create/"];
+approval [label="Complete stages 1\u20135, then operator driver and account approval\nSee shared driver-approval diagram", shape="note", fillcolor="#f2f3f5", color="#82908c"];
+eligible [label="Mobile verified and personal account valid?", shape="diamond", fillcolor="#fff2cc", color="#a77d20"];
+history [label="Booking history\nbookings.views.my_bookings\nbookings_history\nGET /bookings/history/"];
+access [label="Create bookings as account owner\nDriving additionally needs an approved matching profile\nSee shared reservation diagram", shape="note", fillcolor="#f2f3f5", color="#82908c"];
+auth -> setup [label="Open setup checklist", style="dashed"];
+setup -> mobile [label="If mobile not verified", style="dashed"];
+mobile -> verify [label="Valid POST \u2192 redirect", style="solid"];
+verify -> setup [label="Valid code \u2192 redirect", style="solid"];
+setup -> account [label="Choose personal account", style="dashed"];
+account -> payment [label="redirect", style="solid"];
+payment -> stripe [label="Submit card", style="dashed"];
+stripe -> callback [label="Provider callback", style="dashed"];
+callback -> driver [label="Succeeded personal setup \u2192 redirect", style="solid"];
+driver -> approval [label="User and operator workflow", style="dashed"];
+approval -> eligible [label="Return to app", style="dashed"];
+eligible -> setup [label="No", style="solid"];
+eligible -> history [label="Yes: checklist redirects here", style="solid"];
+history -> access [label="Choose booking workflow", style="dashed"];
+}
