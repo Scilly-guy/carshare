@@ -338,16 +338,17 @@ def profile_remove_member(request, billing_account, member):
 
 
 @login_required
-def accept_invitation(request, invitation):
+def accept_invitation(request, invitationsecret):
     message = None
+    invitation = None
     try:
-        invitation = BillingAccountMemberInvitation.objects.get(secret=invitation)
+        invitation = BillingAccountMemberInvitation.objects.get(secret=invitationsecret)
     except BillingAccountMemberInvitation.MultipleObjectsReturned:
         message = "There was a problem with the invitation, please ask whoever sent it to send a new one."
         log.error(
             "Multiple invitations found with the same secret. Deleting all of them."
         )
-        BillingAccountMemberInvitation.objects.filter(secret=invitation.secret).delete()
+        BillingAccountMemberInvitation.objects.filter(secret=invitationsecret).delete()
     except DatabaseError:
         log.exception("Database error when trying to accept invitation")
         message = f"There was a problem with the database, please try again later. If the problem persists please contact us at <a href='mailto:{CONTACT_EMAIL}'>{CONTACT_EMAIL}</a>."
