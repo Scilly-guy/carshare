@@ -38,7 +38,7 @@ urlpatterns = [
         name="billing_account_members_remove",
     ),
     path(
-        "accept_invitation/<str:invitation>/",
+        "accept_invitation/<str:invitation_secret>/",
         views.accept_invitation,
         name="billing_account_accept_invitation",
     ),
