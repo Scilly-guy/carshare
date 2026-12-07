@@ -31,6 +31,11 @@ urlpatterns = [
         views.profile_revoke_invitation,
         name="billing_account_members_invitation_revoke",
     ),
+    path(
+        "account/<int:billing_account>/members/invitations/<int:invitation>/resend/",
+        views.profile_resend_invitation,
+        name="billing_account_members_invitation_resend",
+    ),
     # FIXME: This should be a POST request not a GET.
     path(
         "account/<int:billing_account>/members/<int:member>/remove/",

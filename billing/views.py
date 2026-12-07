@@ -319,6 +319,45 @@ def profile_revoke_invitation(request, billing_account, invitation):
 
 
 @login_required
+def profile_resend_invitation(request, billing_account, invitation):
+    billing_account = BillingAccount.objects.get(pk=billing_account)
+    invitation = BillingAccountMemberInvitation.objects.get(pk=invitation)
+
+    # Authorise user.
+    if not (
+        invitation.inviting_user == request.user
+        or (
+            billing_account.owner == request.user
+            and billing_account == invitation.billing_account
+        )
+    ):
+        return redirect("users_incomplete")
+
+    email_ctx = {
+        "user": request.user,
+        "billing_account": billing_account,
+        "invite_url": request.build_absolute_uri(
+            reverse("billing_account_accept_invitation", args=(invitation.secret,))
+        ),
+        "signup_url": request.build_absolute_uri(reverse("account_signup")),
+    }
+    email = EmailMessage(
+        "Invitation to join a billing account on GO-EV Car Share",
+        render_to_string("billing/emails/billing_account_invite.txt", email_ctx),
+        None,
+        [invitation.email],
+        reply_to=(
+            None
+            if settings.DEFAULT_REPLY_TO_EMAIL is None
+            else [settings.DEFAULT_REPLY_TO_EMAIL]
+        ),
+    )
+    email.send(fail_silently=False)
+
+    return redirect("billing_account_members", billing_account=billing_account.id)
+
+
+@login_required
 def profile_remove_member(request, billing_account, member):
     billing_account = BillingAccount.objects.get(pk=billing_account)
     member = BillingAccountMember.objects.get(pk=member)
