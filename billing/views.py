@@ -381,7 +381,9 @@ def accept_invitation(request, invitation_secret):
     message = None
     invitation = None
     try:
-        invitation = BillingAccountMemberInvitation.objects.get(secret=invitation_secret)
+        invitation = BillingAccountMemberInvitation.objects.get(
+            secret=invitation_secret
+        )
     except DatabaseError:
         log.exception("Database error when trying to accept invitation")
         message = f"There was a problem with the database, please try again later. If the problem persists please contact us at <a href='mailto:{CONTACT_EMAIL}'>{CONTACT_EMAIL}</a>."
