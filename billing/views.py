@@ -403,6 +403,15 @@ def accept_invitation(request, invitation_secret):
         else:
             return redirect("users_incomplete")
     else:
+        if BillingAccountMember.objects.filter(
+            billing_account=invitation.billing_account, user=request.user
+        ).exists():
+            message = f"You are already a member of the billing account {invitation.billing_account.display_name}."
+            messages.error(request, message)
+            if request.user.can_view_bookings():
+                return redirect("billing_accounts_other_memberships")
+            else:
+                return redirect("users_incomplete")
         member = BillingAccountMember()
 
         member.can_make_bookings = invitation.can_make_bookings
