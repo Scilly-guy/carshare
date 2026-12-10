@@ -312,7 +312,8 @@ def profile_revoke_invitation(request, billing_account, invitation):
         # TODO: Redirect somewhere more appropriate
         return redirect("users_incomplete")
 
-    # TODO: toast to tell user it is done.
+    message=f"Invitation to {invitation.email} has been revoked."
+    messages.success(request, message)
     invitation.delete()
 
     return redirect("billing_account_members", billing_account=billing_account.id)
