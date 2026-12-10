@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
+import uuid
 
 from drivers.models import FullDriverProfile, ExternalDriverProfile
 from users.models import User
@@ -198,7 +199,7 @@ class BillingAccountMemberInvitation(models.Model):
 
     can_make_bookings = models.BooleanField(default=False)
     email = models.EmailField()
-    secret = models.UUIDField()
+    secret = models.UUIDField(default=uuid.uuid4, editable=False, unique=True)
     created_at = models.DateTimeField()
 
 
