@@ -1,5 +1,4 @@
 import re
-import uuid
 
 from django.core.exceptions import ValidationError
 from django import forms
@@ -94,7 +93,6 @@ class InviteMemberForm(forms.ModelForm):
         m = super().save(commit=False)
         m.inviting_user = self.inviting_user
         m.billing_account = self.billing_account
-        m.secret = uuid.uuid4()
         m.created_at = timezone.now()
         if commit:
             m.save()
