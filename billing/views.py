@@ -321,15 +321,15 @@ def profile_revoke_invitation(request, billing_account, invitation):
 
 @login_required
 def profile_resend_invitation(request, billing_account, invitation):
+    billing_account = BillingAccount.objects.get(pk=billing_account)
+    invitation = BillingAccountMemberInvitation.objects.get(pk=invitation)
+    
     if not (
         billing_account == invitation.billing_account
     ):
         message = f"Invitation to {invitation.email} is not for billing account {billing_account.display_name}."
         messages.error(request, message)
         return redirect("users_incomplete")
-    
-    billing_account = BillingAccount.objects.get(pk=billing_account)
-    invitation = BillingAccountMemberInvitation.objects.get(pk=invitation)
 
     # Authorise user.
     if not (
