@@ -13,6 +13,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.db import DatabaseError
 from django.core.exceptions import ValidationError, ObjectDoesNotExist
+from django.views.decorators.http import require_POST
 from carshare.settings import CONTACT_EMAIL
 
 from .forms import BusinessBillingAccountForm, InviteMemberForm, UpdatePurchaseOrderForm
@@ -320,9 +321,14 @@ def profile_revoke_invitation(request, billing_account, invitation):
 
 
 @login_required
+@require_POST
 def profile_resend_invitation(request, billing_account, invitation):
     billing_account = BillingAccount.objects.get(pk=billing_account)
-    invitation = BillingAccountMemberInvitation.objects.get(pk=invitation)
+    invitation = get_object_or_404(
+        BillingAccountMemberInvitation.objects.select_related("billing_account"), 
+        pk=invitation, 
+        billing_account=billing_account
+    )
 
     if not (billing_account == invitation.billing_account):
         message = f"Invitation to {invitation.email} is not for billing account {billing_account.display_name}."
@@ -358,7 +364,14 @@ def profile_resend_invitation(request, billing_account, invitation):
             else [settings.DEFAULT_REPLY_TO_EMAIL]
         ),
     )
-    email.send(fail_silently=False)
+
+    if email.send(fail_silently=False):
+        message = f"Invitation to {invitation.email} has been resent."
+        messages.success(request, message)
+    else:
+        message = f"There was a problem resending the invitation to {invitation.email}. Please try again later."
+        messages.error(request, message)
+
 
     return redirect("billing_account_members", billing_account=billing_account.id)
 
