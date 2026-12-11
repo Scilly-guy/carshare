@@ -233,6 +233,8 @@ class BackofficeEditBookingForm(ModelForm):
         if instance:
             self.fields["updated_at"].initial = instance.updated_at
             allowed = Booking.ALLOWED_TRANSITIONS.get(instance.state)
+            #remove billed from allowed
+            allowed = [s for s in allowed if s != Booking.STATE_BILLED] if allowed else None
             if allowed is not None:
                 self.fields["state"].choices = [(s, s) for s in allowed]
             else:
