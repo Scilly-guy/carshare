@@ -5,10 +5,10 @@
       <div class="px-4 py-5 sm:rounded-t-lg sm:px-6">
         {% if ba.billing_account.account_type == "p" %}
             <h2 class="text-lg font-medium leading-6 text-gray-900">
-              Personal billing account for {{ ba.owner.first_name|title }} {{ ba.owner.last_name|title }}
+              Personal billing account for {{ ba.billing_account.owner.first_name|title }} {{ ba.billing_account.owner.last_name|title }}
             </h2>
             <p class="mt-1 max-w-2xl text-sm text-gray-500">
-              {{ ba.owner.first_name|title }} {{ ba.owner.last_name|title }}'s billing account for personal usage.
+              {{ ba.billing_account.owner.first_name|title }} {{ ba.billing_account.owner.last_name|title }}'s billing account for personal usage.
             </p>
         {% elif ba.billing_account.account_type == "b" %}
             <h2 class="text-lg font-medium leading-6 text-gray-900">
