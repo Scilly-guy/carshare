@@ -15,6 +15,7 @@ from django.db import DatabaseError
 from django.core.exceptions import ValidationError, ObjectDoesNotExist
 from django.views.decorators.http import require_POST
 from carshare.settings import CONTACT_EMAIL
+from smtplib import SMTPException
 
 from .forms import BusinessBillingAccountForm, InviteMemberForm, UpdatePurchaseOrderForm
 from .models import (
@@ -365,12 +366,20 @@ def profile_resend_invitation(request, billing_account, invitation):
         ),
     )
 
-    if email.send(fail_silently=False):
-        message = f"Invitation to {invitation.email} has been resent."
-        messages.success(request, message)
-    else:
+    try:
+        sent = email.send(fail_silently=False)
+    except (SMTPException, ConnectionRefusedError) as e:
+        log.exception(f"Error sending invitation email ({invitation.pk}) to {invitation.email}: {e}")
+        sent = False
         message = f"There was a problem resending the invitation to {invitation.email}. Please try again later."
         messages.error(request, message)
+    else:
+        if sent:
+            message = f"Invitation to {invitation.email} has been resent."
+            messages.success(request, message)
+        else:
+            message = f"There was a problem resending the invitation to {invitation.email}. Please try again later."
+            messages.error(request, message)
 
     return redirect("billing_account_members", billing_account=billing_account.id)
 
