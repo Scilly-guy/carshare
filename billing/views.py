@@ -369,7 +369,9 @@ def profile_resend_invitation(request, billing_account, invitation):
     try:
         sent = email.send(fail_silently=False)
     except (SMTPException, ConnectionRefusedError) as e:
-        log.exception(f"Error sending invitation email ({invitation.pk}) to {invitation.email}: {e}")
+        log.exception(
+            f"Error sending invitation email ({invitation.pk}) to {invitation.email}: {e}"
+        )
         sent = False
         message = f"There was a problem resending the invitation to {invitation.email}. Please try again later."
         messages.error(request, message)
