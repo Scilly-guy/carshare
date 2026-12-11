@@ -476,15 +476,7 @@ def perform_box_action(request, vehicle, action_to_perform, user):
 def edit_booking(request, booking_id):
     booking = None
     if request.method == "POST":
-        if Booking.objects.filter(pk=booking_id).exists():
-            state = Booking.objects.filter(pk=booking_id).first()
-            if state.state not in Booking.EDITABLE_STATES:
-                messages.error(
-                    request,
-                    f"Booking #{booking_id} is not in an editable state ({state.state}).",
-                )
-                return redirect(reverse("backoffice_bookings"))
-        else:
+        if not Booking.objects.filter(pk=booking_id).exists():
             messages.error(
                 request,
                 f"Booking #{booking_id} does not exist.",
@@ -498,6 +490,13 @@ def edit_booking(request, booking_id):
             except DatabaseError:
                 message = f"Booking #{booking_id} is being edited by another process."
                 messages.error(request, message)
+                return redirect(reverse("backoffice_bookings"))
+            state = booking.state
+            if state not in Booking.EDITABLE_STATES:
+                messages.error(
+                    request,
+                    f"Booking #{booking_id} is not in an editable state ({state}).",
+                )
                 return redirect(reverse("backoffice_bookings"))
             form = BackofficeEditBookingForm(request.POST, instance=booking)
             if form.is_valid():
