@@ -248,7 +248,9 @@ class BackofficeEditBookingForm(ModelForm):
         cleaned = super().clean()
         # calculate length of proposed booking
         if cleaned.get("reservation_time_0") and cleaned.get("reservation_time_1"):
-            length = cleaned.get("reservation_time_0") - cleaned.get("reservation_time_1")
+            length = cleaned.get("reservation_time_0") - cleaned.get(
+                "reservation_time_1"
+            )
             if length.total_seconds() < POLICY_MIN_BOOKING_LENGTH_MINUTES * 60:
                 raise ValidationError(
                     f"Booking cannot be shorter than {POLICY_MIN_BOOKING_LENGTH_MINUTES} minutes."
