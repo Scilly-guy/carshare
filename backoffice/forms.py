@@ -253,6 +253,11 @@ class BackofficeEditBookingForm(ModelForm):
                 raise ValidationError(
                     f"Booking cannot be shorter than {POLICY_MIN_BOOKING_LENGTH_MINUTES} minutes."
                 )
+        if cleaned.get("actual_start_time") and cleaned.get("actual_end_time"):
+            if cleaned.get("actual_start_time") > cleaned.get("actual_end_time"):
+                raise ValidationError(
+                    "Actual start time cannot be after actual end time."
+                )
         if not self.instance.pk:
             return cleaned
         if cleaned.get("updated_at") != self.instance.updated_at:
