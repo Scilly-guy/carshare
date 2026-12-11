@@ -246,13 +246,11 @@ class BackofficeEditBookingForm(ModelForm):
 
     def clean(self):
         cleaned = super().clean()
-        #calculate length of proposed booking
+        # calculate length of proposed booking
         if cleaned.get("actual_start_time") and cleaned.get("actual_end_time"):
             length = cleaned.get("actual_end_time") - cleaned.get("actual_start_time")
             if cleaned.get("actual_start_time") > cleaned.get("actual_end_time"):
-                raise ValidationError(
-                    "Booking must start before it ends."
-                )
+                raise ValidationError("Booking must start before it ends.")
             if length.total_seconds() < POLICY_MIN_BOOKING_LENGTH_MINUTES * 60:
                 raise ValidationError(
                     f"Booking cannot be shorter than {POLICY_MIN_BOOKING_LENGTH_MINUTES} minutes."
