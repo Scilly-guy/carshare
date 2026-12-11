@@ -325,9 +325,9 @@ def profile_revoke_invitation(request, billing_account, invitation):
 def profile_resend_invitation(request, billing_account, invitation):
     billing_account = BillingAccount.objects.get(pk=billing_account)
     invitation = get_object_or_404(
-        BillingAccountMemberInvitation.objects.select_related("billing_account"), 
-        pk=invitation, 
-        billing_account=billing_account
+        BillingAccountMemberInvitation.objects.select_related("billing_account"),
+        pk=invitation,
+        billing_account=billing_account,
     )
 
     if not (billing_account == invitation.billing_account):
@@ -371,7 +371,6 @@ def profile_resend_invitation(request, billing_account, invitation):
     else:
         message = f"There was a problem resending the invitation to {invitation.email}. Please try again later."
         messages.error(request, message)
-
 
     return redirect("billing_account_members", billing_account=billing_account.id)
 
